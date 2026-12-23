@@ -1,5 +1,7 @@
 # Rockpool
 
+[Open the Website!](https://rockpoolsite.vercel.app)
+
 A desktop that lives in your Chrome or Edge new tab: windows, files, four virtual desktops and apps that you can add.
 
 ## Install
