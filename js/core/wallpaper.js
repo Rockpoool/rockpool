@@ -12,7 +12,7 @@ const mix = (a, b, t) => { const x = hex(a), y = hex(b); return '#' + x.map((v, 
 export function skyAt(hr) { let i = 0; while (SKY[i + 1][0] < hr) i++; const a = SKY[i], b = SKY[i + 1], t = (hr - a[0]) / (b[0] - a[0]); return [1, 2, 3, 4].map(k => mix(a[k], b[k], t)); }
 const stars = Array.from({ length: 90 }, (_, i) => [((i * 73.13) % 97) / 97, ((i * 41.7) % 61) / 61, .5 + (i % 3) * .5]);
 const off = document.createElement('canvas'), og = off.getContext('2d');
-let stamp = '';
+let stamp = '', dateAt = null;
 
 function size() { D = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; stamp = ''; paint(performance.now()); }
 const wave = (x, t, l) => Math.sin(x * .0042 * (1 + l * .3) + t * .00042 * (1 + l * .25) + l * 1.9) * (9 - l) + Math.sin(x * .011 + t * .0007 + l) * 3.2;
@@ -31,6 +31,7 @@ function tide(t) {
   g.fillStyle = glow; g.fillRect(sx - R * 5, sy - R * 5, R * 10, R * 10); g.fillStyle = sunUp ? '#fff3d6' : '#e6eef0'; g.beginPath(); g.arc(sx, sy, R, 0, 7); g.fill();
   // The time, standing in the water
   const cs = Math.min(W * .235, H * .42), cy = level + cs * .16;
+  dateAt = settings.bigClock ? cy - cs * .78 : level - 40;
   if (settings.bigClock) {
     const text = now.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: !settings.clock24 }).replace(/\s?[ap]m/i, '');
     if (stamp !== text + W + H) {
@@ -68,11 +69,19 @@ function night(t) {
   g.globalAlpha = 1; g.fillStyle = '#070d1f'; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 16; x += 16) g.lineTo(x, H * .88 + Math.sin(x * .005) * 26 + Math.sin(x * .021) * 7); g.lineTo(W + 16, H); g.fill();
 }
 export const SCENES = { tide, kelp, dunes, night };
+// Sits just above the clock on Tide, and in the upper middle of every other background.
+function drawDate(y) {
+  const px = Math.max(20, Math.min(44, W * .026));
+  g.save(); g.font = `650 ${px}px Bricolage, sans-serif`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(4,32,42,.55)'; g.shadowBlur = 14 * D; g.shadowOffsetY = D;
+  g.fillText(new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), W / 2, y); g.restore();
+}
 function paint(t) {
+  dateAt = null;
   g.setTransform(D, 0, 0, D, 0, 0);
   if (settings.wall === 'photo' && photo) { const s = Math.max(W / photo.width, H / photo.height); g.imageSmoothingQuality = 'high'; g.drawImage(photo, (W - photo.width * s) / 2, (H - photo.height * s) / 2, photo.width * s, photo.height * s); }
   else if (settings.wall === 'color') { g.fillStyle = settings.wallColor; g.fillRect(0, 0, W, H); }
   else (SCENES[settings.wall] || tide)(t);
+  if (settings.showDate) drawDate(dateAt ?? H * .3);
 }
 let covered = () => false; export const setCovered = f => covered = f;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
