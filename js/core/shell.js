@@ -176,13 +176,27 @@ export const newMenu = parent => [
   { label: 'New folder', icon: 'folder', run: async () => { const v = await prompt('New folder', 'New folder', { yes: 'Create' }); if (v) fs.mkdir(parent, v); } }, { label: 'New document', icon: 'file-text', run: () => newDoc('doc', parent) }, { label: 'New spreadsheet', icon: 'table', run: () => newDoc('sheet', parent) }, { label: 'New text file', icon: 'file-code', run: () => newDoc('txt', parent) },
   { label: 'Add files from computer', icon: 'upload', run: async () => importFiles(await upload(), parent) }];
 
+// ---------- Auto-hide ----------
+function autohide() {
+  const edge = document.getElementById('dock-edge'); let t;
+  const show = () => { clearTimeout(t); if (settings.autohide && !document.body.classList.contains('dragging')) dock.classList.add('show'); };
+  const busy = () => dock.matches(':hover') || edge.matches(':hover') || layer.querySelector('.menu,.panel') || dock.querySelector(':focus-visible');
+  const hide = (ms = 450) => { clearTimeout(t); t = setTimeout(() => busy() ? hide() : dock.classList.remove('show'), ms); };
+  for (const e of ['pointerenter', 'pointerdown', 'dragenter']) edge.addEventListener(e, show);
+  dock.addEventListener('pointerenter', show); dock.addEventListener('focusin', show);
+  for (const e of ['pointerleave', 'focusout', 'dragleave', 'drop']) { dock.addEventListener(e, () => hide()); edge.addEventListener(e, () => hide()); }
+  dock.addEventListener('contextmenu', e => { if (e.target.closest('.dock-app')) return; e.preventDefault(); menu(e.clientX, e.clientY, [{ label: settings.autohide ? 'Keep the dock on screen' : 'Hide the dock automatically', icon: settings.autohide ? 'pin' : 'eye-off', run: () => saveSettings({ autohide: !settings.autohide }) }, { label: 'Dock settings', icon: 'settings', run: () => wm.launch('settings', { page: 'desk' }) }]); });
+  bus.addEventListener('settings', e => { if (e.detail?.autohide) { show(); hide(1200); } });
+}
+
 export function start() {
+  autohide();
   Object.entries(dropInto('desktop')).forEach(([k, f]) => desk.addEventListener(k.slice(2), f));
   desk.addEventListener('click', e => { if (!e.target.closest('.node')) { selected.clear(); desk.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); } });
   desk.addEventListener('dblclick', e => { if (e.target === desk || e.target.className === 'desk-icons') finder(); });
   desk.addEventListener('contextmenu', e => { if (e.target.closest('.sticky')) return; e.preventDefault(); menu(e.clientX, e.clientY, [...newMenu('desktop'), '-', { label: 'Show or hide windows', icon: 'layers', key: 'Alt D', run: wm.showDesktop }, { label: 'Change wallpaper', icon: 'image', run: () => wm.launch('settings', { page: 'look' }) }]); });
   bus.addEventListener('wins', drawDock); bus.addEventListener('fs', drawDesk); bus.addEventListener('kv', e => { if (e.detail.key === 'notes') drawDesk(); });
-  bus.addEventListener('settings', () => { const d = document.documentElement; d.dataset.theme = settings.theme === 'dark' || settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; d.dataset.dock = settings.dock; d.style.setProperty('--accent', settings.accent); drawDock(); requestAnimationFrame(wm.refresh); });
+  bus.addEventListener('settings', () => { const d = document.documentElement; d.dataset.theme = settings.theme === 'dark' || settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; d.dataset.dock = settings.dock; d.toggleAttribute('data-autohide', settings.autohide); d.style.setProperty('--accent', settings.accent); drawDock(); requestAnimationFrame(wm.refresh); });
   drawDock(); drawDesk(); setInterval(tick, 5000);
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyK') { e.preventDefault(); return finder(); }

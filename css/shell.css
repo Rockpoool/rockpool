@@ -82,3 +82,9 @@ input:not([type=checkbox], [type=range], [type=color], [type=radio]), select, te
 .fav { width: 18px; height: 18px; border-radius: 5px; flex: none; } b.fav { display: grid; place-items: center; background: var(--bg3); font-size: 11px; }
 .meter { height: 10px; border-radius: 6px; background: var(--bg3); overflow: hidden; } .meter i { display: block; height: 100%; background: var(--accent); }
 @media (prefers-reduced-motion: reduce) { *, ::after { animation: none !important; transition: none !important; } }
+
+/* Auto-hiding dock: slides away, then back over the top of windows from a thin strip at the edge */
+#dock-edge { display: none; position: fixed; z-index: 4999; } [data-autohide] #dock-edge { display: block; }
+[data-dock=left] #dock-edge { left: 0; top: 0; bottom: 0; width: 3px; } [data-dock=right] #dock-edge { right: 0; top: 0; bottom: 0; width: 3px; } [data-dock=bottom] #dock-edge { left: 0; right: 0; bottom: 0; height: 3px; }
+[data-autohide] #dock { transition: transform .18s ease-out; }
+[data-autohide][data-dock=left] #dock:not(.show) { transform: translateX(-130%); } [data-autohide][data-dock=right] #dock:not(.show) { transform: translateX(130%); } [data-autohide][data-dock=bottom] #dock:not(.show) { transform: translate(-50%, 170%); }

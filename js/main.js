@@ -20,6 +20,12 @@ Settings has a backup button. Use it before you clear Chrome's data or remove Ro
 `);
   await set('notes', [{ id: fs.uid(), text: 'Double-click me to edit.\nDrag me anywhere.', color: '#f3dc8f', pinned: true, at: Date.now() }]);
 }
+// Version 1.0 shipped with an example spreadsheet. Bin it once, but only if it was never edited.
+if (!localStorage.getItem('rp:no-sample')) {
+  const sample = JSON.stringify({ cells: { A1: 'Item', B1: 'Budget', C1: 'Spent', D1: 'Left', A2: 'Food', B2: '320', C2: '214.5', D2: '=B2-C2', A3: 'Travel', B3: '90', C3: '61', D3: '=B3-C3', A4: 'Fun', B4: '120', C4: '140', D4: '=B4-C4', A6: 'Total', B6: '=SUM(B2:B4)', C6: '=SUM(C2:C4)', D6: '=B6-C6' } });
+  for (const n of await fs.list('documents')) if (n.name === 'Household budget.sheet' && await n.blob.text() === sample) await fs.trash(n.id);
+  localStorage.setItem('rp:no-sample', '1');
+}
 shell.start();
 await wm.restore();
 if (first) wm.launch('guide');

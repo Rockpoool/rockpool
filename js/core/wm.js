@@ -8,8 +8,10 @@ const holder = document.getElementById('windows');
 let z = 10, seq = 1;
 
 export function area() {
-  const r = document.getElementById('dock').getBoundingClientRect(), d = settings.dock;
-  return d === 'bottom' ? { x: 0, y: 0, w: innerWidth, h: r.top - 6 } : d === 'right' ? { x: 0, y: 0, w: r.left - 6, h: innerHeight } : { x: r.right + 6, y: 0, w: innerWidth - r.right - 6, h: innerHeight };
+  // An auto-hiding dock floats over windows, so they get the whole screen.
+  if (settings.autohide) return { x: 0, y: 0, w: innerWidth, h: innerHeight };
+  const k = document.getElementById('dock'), d = settings.dock, right = k.offsetLeft + k.offsetWidth; // offsets ignore the slide animation
+  return d === 'bottom' ? { x: 0, y: 0, w: innerWidth, h: k.offsetTop - 6 } : d === 'right' ? { x: 0, y: 0, w: k.offsetLeft - 6, h: innerHeight } : { x: right + 6, y: 0, w: innerWidth - right - 6, h: innerHeight };
 }
 const place = w => {
   let b = w.box;
