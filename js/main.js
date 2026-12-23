@@ -18,7 +18,7 @@ Alt 1 to Alt 4 switch between four desktops.
 
 Everything you make is stored in this browser on this computer.
 Settings has a backup button. Use it before you clear Chrome's or Edge's data or remove Rockpool.
-`);
+`, 'text/plain');
   await set('notes', [{ id: fs.uid(), text: 'Double-click me to edit.\nDrag me anywhere.', color: '#f3dc8f', pinned: true, at: Date.now() }]);
 }
 // Version 1.0 shipped with an example spreadsheet. Bin it once, but only if it was never edited.
