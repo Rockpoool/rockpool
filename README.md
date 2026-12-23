@@ -10,7 +10,10 @@ A desktop that lives in your Chrome new tab: windows, files, four virtual deskto
 4. Press **Load unpacked** and choose the folder that you extracted
 5. Open a new tab. If Chrome asks about the change, choose **Keep it**.
 
-If you want the websites to show in the windows, go to settings, Websites and allow the popup
+
+If you want the websites to show in the windows, go to settings, Websites and allow the popup.
+
+If you want the Rockpool bottom bar to go away, press customise chrome and scroll down to Footer and turn off the switch.
 
 To update, replace the files in the same folder and press the reload arrow on the extension's card. Moving the folder gives the extension a new identity and an empty desktop, so save a backup in Settings first.
 
