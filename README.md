@@ -17,12 +17,4 @@ If you want the Rockpool bottom bar to go away, press customise chrome and scrol
 
 To update, replace the files in the same folder and press the reload arrow on the extension's card. Moving the folder gives the extension a new identity and an empty desktop, so save a backup in Settings first.
 
-## Code
-
-Plain JavaScript modules, with no build step.
-
-- `js/core` holds windows, dock and search, files, storage, wallpaper and the shared controls.
-- `js/apps` has one file per app. Each exports a function that receives `ctx` (`root`, `args`, `store`, `launch`, `onClose`).
-- To add an app, create `js/apps/name.js` and add one line to `js/core/registry.js`.
-
 Third-party pieces and their licences are in `licenses`.
