@@ -132,7 +132,7 @@ export function nodeMenu(n, sel = [n.id]) {
   return [{ label: 'Open', icon: 'app-window', run: () => openNode(n) },
     n.type === 'file' && fs.kind(n) !== 'text' && ['doc', 'sheet'].includes(fs.kind(n)) && { label: 'Open in Code', icon: 'code-xml', run: () => wm.launch('code', { file: n.id }, { fresh: true }) },
     fs.kind(n) === 'image' && { label: 'Edit in Paint', icon: 'brush', run: () => wm.launch('paint', { file: n.id }, { fresh: true }) },
-    fs.kind(n) === 'image' && { label: 'Use as wallpaper', icon: 'image', run: async () => { await set('wallpaper', n.blob); saveSettings({ wall: 'photo' }); } },
+    fs.kind(n) === 'image' && { label: 'Use as wallpaper', icon: 'image', run: () => import('./walls.js').then(m => m.addFile(n.blob, n.name)).catch(e => toast(e.message)) },
     n.type === 'file' && { label: 'Save to computer', icon: 'download', run: async () => (await import('./ui.js')).saveToDisk(n.blob, n.name) }, '-',
     { label: 'Rename', icon: 'pencil', disabled: !!fs.PLACES[n.id], run: async () => { const v = await prompt('Rename', n.name, { yes: 'Rename' }); if (v) fs.rename(n.id, v); } },
     { label: 'Duplicate', icon: 'copy', run: () => fs.copy(n.id, n.parent === 'root' ? 'documents' : n.parent) },

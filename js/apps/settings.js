@@ -1,8 +1,9 @@
-import { h, icon, btn, toggle, seg, select, input, field, upload, ask, toast, saveToDisk, day } from '../core/ui.js';
+import { h, icon, btn, ibtn, prompt, toggle, seg, select, input, field, upload, ask, toast, saveToDisk, day } from '../core/ui.js';
 import { settings, saveSettings, set, get, keys, tx } from '../core/db.js';
 import * as fs from '../core/fs.js';
 import { thumb } from '../core/wallpaper.js';
-import { ENGINES } from '../core/shell.js';
+import { ENGINES, toUrl } from '../core/shell.js';
+import { walls, blobOf, addFile, addLink, remove } from '../core/walls.js';
 import { setEmbed, has } from '../core/ext.js';
 import { fillIcons } from '../core/sites.js';
 
@@ -26,14 +27,24 @@ export async function restoreBackup(file) {
 export default async function (ctx) {
   const side = h('aside', { class: 'side' }), main = h('div', { class: 'main pad' }); ctx.root.append(h('div', { class: 'split' }, side, main));
   const P = {
-    look: ['Look', 'palette', () => {
-      const scenes = [['tide', 'Tide'], ['kelp', 'Kelp'], ['dunes', 'Dunes'], ['night', 'Night']].map(([k, n]) => { const c = h('canvas', { width: 220, height: 130 }); requestAnimationFrame(() => thumb(k, c)); return h('button', { class: 'scene' + (settings.wall === k ? ' on' : ''), onclick: () => { saveSettings({ wall: k }); go('look'); } }, c, n); });
-      return [h('h2', {}, 'Look'), h('div', { class: 'scenes' }, scenes),
-        h('div', { class: 'row wrap' }, btn('Use a photo', async () => { const [f] = await upload('image/*', false); if (f) { try { await createImageBitmap(f); } catch { return toast('That image could not be read.'); } await set('wallpaper', f); saveSettings({ wall: 'photo' }); go('look'); } }, { icon: 'image' }), h('label', { class: 'row' }, 'Plain colour', h('input', { type: 'color', value: settings.wallColor, oninput: e => saveSettings({ wall: 'color', wallColor: e.target.value }) }))),
+    look: ['Look', 'palette', async () => {
+      const tile = (on, pic, name, use, extra) => h('div', { class: 'scene' + (on ? ' on' : '') }, h('button', { onclick: use, 'aria-pressed': String(on), title: name }, pic, h('span', {}, name)), extra);
+      const scenes = [['tide', 'Tide'], ['kelp', 'Kelp'], ['dunes', 'Dunes'], ['night', 'Night']].map(([k, n]) => { const c = h('canvas', { width: 220, height: 130 }); requestAnimationFrame(() => thumb(k, c)); return tile(settings.wall === k, c, n, () => { saveSettings({ wall: k }); go('look'); }); });
+      const mine = await Promise.all((await walls()).map(async w => {
+        const blob = await blobOf(w.id), src = blob ? URL.createObjectURL(blob) : w.url, free = () => blob && URL.revokeObjectURL(src);
+        const pic = h('img', { referrerPolicy: 'no-referrer', alt: '', draggable: false, src, onload: free, onerror: free });
+        return tile(settings.wall === 'photo' && settings.wallId === w.id, pic, w.name, () => { saveSettings({ wall: 'photo', wallId: w.id }); go('look'); },
+          [h('small', { class: 'from', title: w.from === 'link' ? w.url + (w.copied ? '' : '\nLoaded from the link each time') : 'From this computer' }, icon(w.from === 'link' ? 'link' : 'monitor', 13)), ibtn('x', 'Remove ' + w.name, async () => { const undo = await remove(w.id); go('look'); toast('Wallpaper removed', { action: 'Undo', run: async () => { await undo(); go('look'); } }); }, { size: 14 })]);
+      }));
+      const add = async f => { try { await f(); } catch (e) { toast(e.message, { ms: 7000 }); } go('look'); };
+      return [h('h2', {}, 'Look'), h('div', { class: 'scenes' }, scenes, mine),
+        h('div', { class: 'row wrap' }, btn('Add from computer', async () => { const f = await upload('image/*'); if (f.length) add(async () => { for (const x of f) await addFile(x, x.name); }); }, { icon: 'image' }),
+          btn('Add from a link', async () => { const v = await prompt('Add a wallpaper from a link', '', { label: 'Picture address', placeholder: 'https://example.com/beach.jpg', yes: 'Add' }), u = v && toUrl(v); if (!v) return; if (!u) return toast('That address doesn’t look right. It should start with https://'); toast('Getting the picture'); add(() => addLink(u)); }, { icon: 'link' }),
+          h('label', { class: 'row' }, 'Plain colour', h('input', { type: 'color', value: settings.wallColor, oninput: e => saveSettings({ wall: 'color', wallColor: e.target.value }) }))),
         settings.wall === 'tide' && h('p', { class: 'dim' }, 'Tide follows your clock: the sky changes with the hour and the water rises and falls twice a day.'),
         h('div', { class: 'row' }, h('b', { class: 'grow' }, 'Theme'), seg([['auto', 'Match system'], ['light', 'Light'], ['dark', 'Dark']], settings.theme, v => saveSettings({ theme: v }))),
         h('div', { class: 'row' }, h('b', { class: 'grow' }, 'Accent'), ['#d4355b', '#c2522c', '#8d6512', '#2d7f4f', '#14788c', '#3b6fd4', '#7a55b8'].map(c => h('button', { class: 'sw' + (settings.accent === c ? ' on' : ''), title: c, 'aria-label': 'Accent ' + c, style: { background: c }, onclick: () => { saveSettings({ accent: c }); go('look'); } }))),
-        toggle('Moving wallpaper', settings.motion, v => saveSettings({ motion: v }), 'Pauses by itself behind a maximised window'), toggle('Big clock in the water', settings.bigClock, v => saveSettings({ bigClock: v }), 'Shown on the Tide wallpaper'), toggle('Date in the background', settings.showDate, v => saveSettings({ showDate: v }), 'Shown on every wallpaper')]; }],
+        toggle('Moving wallpaper', settings.motion, v => saveSettings({ motion: v }), 'Pauses by itself behind a maximised window'), toggle('Big clock', settings.bigClock, v => saveSettings({ bigClock: v }), 'On every wallpaper except your own pictures'), toggle('Date in the background', settings.showDate, v => saveSettings({ showDate: v }), 'On every wallpaper except your own pictures')]; }],
     desk: ['Desktop', 'monitor', () => [h('h2', {}, 'Desktop'), h('div', { class: 'row' }, h('b', { class: 'grow' }, 'Dock position'), seg([['left', 'Left'], ['bottom', 'Bottom'], ['right', 'Right']], settings.dock, v => saveSettings({ dock: v }))),
       toggle('Hide the dock automatically', settings.autohide, v => saveSettings({ autohide: v }), 'Windows use the whole screen. Point at the dock’s edge and it slides over them'),
       toggle('24-hour clock', settings.clock24, v => saveSettings({ clock24: v })), toggle('Reopen windows in new tabs', settings.restore, v => saveSettings({ restore: v }), 'Brings back the windows you had open'),
