@@ -1,14 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Rockpool",
-  "version": "1.6.1",
-  "description": "Your new tab, turned into a full desktop: windows, files, virtual desktops, apps that you can add and a tide that follows the time of day.",
+  "version": "1.6.2",
+  "description": "Your new tab, turned into a full desktop: windows, files, apps that you can add and a tide that follows the time of day.",
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   "action": { "default_title": "Open Rockpool", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
   "chrome_url_overrides": { "newtab": "index.html" },
   "background": { "service_worker": "background.js" },
   "sandbox": { "pages": ["sandbox.html"] },
-  "permissions": ["storage", "unlimitedStorage", "alarms", "system.cpu", "system.memory", "declarativeNetRequestWithHostAccess"],
+  "permissions": ["storage", "unlimitedStorage", "alarms", "search", "system.cpu", "system.memory", "declarativeNetRequestWithHostAccess"],
   "optional_permissions": ["tabs", "bookmarks", "history", "downloads", "sessions", "notifications"],
   "optional_host_permissions": ["<all_urls>"],
   "minimum_chrome_version": "116"

@@ -84,9 +84,8 @@ async function togglePanel() {
 addEventListener('pointerdown', e => { if (!e.target.closest?.('.panel,.dock-clock')) layer.querySelector('.panel')?.remove(); }, true);
 
 // ---------- Finder: one box for apps, files, tabs, sums and the web ----------
-const ENGINES = { google: ['Google', 'https://www.google.com/search?q='], duckduckgo: ['DuckDuckGo', 'https://duckduckgo.com/?q='], bing: ['Bing', 'https://www.bing.com/search?q='], brave: ['Brave Search', 'https://search.brave.com/search?q='], ecosia: ['Ecosia', 'https://www.ecosia.org/search?q='] };
-export { ENGINES };
-export const searchUrl = q => ENGINES[settings.engine][1] + encodeURIComponent(q);
+// Searches always go to the search engine the person has chosen in their browser. Rockpool never picks one.
+export const webSearch = (text, where = 'CURRENT_TAB') => chrome.search.query({ text, disposition: where }).catch(e => toast(e.message));
 export function toUrl(t) {
   t = t.trim(); if (/^https?:\/\/\S+$/i.test(t)) return t;
   return /^(localhost(:\d+)?|[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,})(:\d+)?([/?#]\S*)?$/i.test(t) ? (t.startsWith('localhost') ? 'http://' : 'https://') + t : null;
@@ -114,7 +113,7 @@ export async function finder(seed = '') {
     if (/\d/.test(q) && /[-+*/^%(×÷]/.test(q)) try { const v = nice(evaluate(q)); hits.push({ ic: 'calculator', name: v, sub: 'Copy the answer', run: () => copyText(v) }); } catch {}
     hits.push(...best(apps, a => a.name, l, 6).map(appHit));
     if (hits.length < 4 && l.length > 2) hits.push(...apps.filter(a => a.desc.toLowerCase().includes(l) && !hits.some(x => x.menu === a)).slice(0, 3).map(appHit));
-    const url = toUrl(q), web = [...(url ? [{ ic: 'globe', name: 'Go to ' + q, sub: 'Opens in this tab', run: () => location.href = url }] : []), { ic: 'search', name: `Search the web for “${q}”`, sub: ENGINES[settings.engine][0], run: () => location.href = searchUrl(q) }];
+    const url = toUrl(q), web = [...(url ? [{ ic: 'globe', name: 'Go to ' + q, sub: 'Opens in this tab', run: () => location.href = url }] : []), { ic: 'search', name: `Search the web for “${q}”`, sub: 'With your browser’s search engine', run: () => webSearch(q) }];
     if (url) hits.unshift(...web.splice(0, 1));
     hits.push(...best(files, n => n.name, l, 6).map(n => ({ ic: fs.iconFor(n), name: n.name, sub: n.type === 'dir' ? 'Folder' : fs.bytes(n.size), run: () => openNode(n) })));
     hits.push(...tabs.filter(t => (t.title + t.url).toLowerCase().includes(l)).slice(0, 5).map(t => ({ ic: 'panels-top-left', name: t.title, sub: 'Switch to this tab', run: () => { chrome.tabs.update(t.id, { active: true }); chrome.windows.update(t.windowId, { focused: true }); } })));

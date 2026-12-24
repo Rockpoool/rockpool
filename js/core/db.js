@@ -34,7 +34,7 @@ export const keys = () => tx('kv', 'readonly', s => s.getAllKeys());
 
 // Settings live in localStorage because they are needed before first paint.
 const defaults = { theme: 'auto', accent: '#d4355b', dock: 'left', wall: 'tide', wallColor: '#1d4a52', wallId: null, motion: true, clock24: true, bigClock: true, showDate: true, autohide: false,
-  engine: 'google', restore: true, pins: ['files', 'browser', 'tabs', 'writer', 'notes', 'tasks', 'calendar', 'paint', 'music', 'shelf', 'settings'],
+  restore: true, pins: ['files', 'browser', 'tabs', 'writer', 'notes', 'tasks', 'calendar', 'paint', 'music', 'shelf', 'settings'],
   hidden: [], webapps: [], deskApps: [], deskPos: {}, embed: false, googleIcons: true, name: '', city: null, units: 'c' };
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem('rp:settings')) || {}; } catch {}
