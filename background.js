@@ -35,10 +35,3 @@ async function rebuild() {
 }
 chrome.runtime.onStartup.addListener(rebuild);
 chrome.runtime.onInstalled.addListener(rebuild);
-
-// After an update started from the popup, open Rockpool again: reloading closes its tabs.
-chrome.storage.local.get('reopen').then(async s => {
-  if (!s.reopen) return;
-  await chrome.storage.local.remove('reopen');
-  chrome.tabs.create({ url: 'index.html' });
-});
